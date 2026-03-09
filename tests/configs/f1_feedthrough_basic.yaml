@@ -1,0 +1,24 @@
+# Test F1: Add feedthrough signal through hierarchy
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out
+  backup: true
+
+add_feedthrough:
+  - port_name: data_bus
+    width: 8
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        stages: 0
+      - instance: chip_top.u_mem.u_axi_if
+        file: axi_interface.sv
+        port: axi_wdata
+        role: destination

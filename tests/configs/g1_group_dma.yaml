@@ -1,0 +1,14 @@
+# Test G1: Extract DMA channels into wrapper
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out
+  backup: true
+
+group_instances:
+  - wrapper_name: u_dma_wrap
+    wrapper_module: dma_wrapper
+    wrapper_file: dma_wrapper.sv
+    parent_file: dma_engine.sv
+    instances:
+      - u_dma_ch0
+      - u_dma_ch1
