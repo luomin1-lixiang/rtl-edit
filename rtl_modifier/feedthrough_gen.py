@@ -18,17 +18,20 @@ class FeedthroughGenerator:
         self.parser = RTLParser()
         self.verbose = False
 
-    def add_feedthrough(self, entry: FeedthroughEntry, module_cache: Dict[str, ModuleInfo]) -> Dict[str, str]:
+    def add_feedthrough(self, entry: FeedthroughEntry, module_cache: Dict[str, ModuleInfo],
+                       input_dir: str = None) -> Dict[str, str]:
         """
         Add feedthrough signal through path.
 
         Args:
             entry: FeedthroughEntry configuration
             module_cache: Dict of file_path -> ModuleInfo for caching parsed modules
+            input_dir: Input directory for resolving relative paths
 
         Returns:
             Dict of file_path -> modified_content
         """
+        self.input_dir = input_dir or "."
         modified_files = {}
         port_name = entry.port_name
         width = entry.width
@@ -83,9 +86,15 @@ class FeedthroughGenerator:
 
     def _get_or_parse_module(self, file_path: str, cache: Dict[str, ModuleInfo]) -> ModuleInfo:
         """Get module from cache or parse it."""
-        if file_path not in cache:
-            cache[file_path] = self.parser.parse_file(file_path)
-        return cache[file_path]
+        import os
+        from rtl_modifier.utils import resolve_file_path
+
+        # Resolve the file path
+        resolved_path = resolve_file_path(file_path, self.input_dir)
+
+        if resolved_path not in cache:
+            cache[resolved_path] = self.parser.parse_file(resolved_path)
+        return cache[resolved_path]
 
     def _handle_source_node(self, node: PathNode, module: ModuleInfo, port_name: str,
                            width: int, modified_files: Dict[str, str]):

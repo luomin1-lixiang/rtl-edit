@@ -42,10 +42,10 @@ def main():
         test_name = config_file.stem
         if run_test(str(config_file), test_name):
             passed += 1
-            print(f"✓ {test_name} PASSED")
+            print(f"[PASS] {test_name}")
         else:
             failed += 1
-            print(f"✗ {test_name} FAILED")
+            print(f"[FAIL] {test_name}")
 
     print(f"\n{'='*60}")
     print(f"Results: {passed} passed, {failed} failed")

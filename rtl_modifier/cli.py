@@ -34,8 +34,10 @@ class RTLModifierCLI:
             config = load_config(args.config)
 
             # Determine input/output directories
-            input_dir = config.global_config.input_dir
+            input_dir = os.path.abspath(config.global_config.input_dir)
             output_dir = args.output_dir or config.global_config.output_dir
+            if output_dir:
+                output_dir = os.path.abspath(output_dir)
             if args.in_place:
                 output_dir = None  # In-place modification
 
@@ -157,7 +159,7 @@ class RTLModifierCLI:
             )
 
             # Add feedthrough
-            modified_files = self.feedthrough_gen.add_feedthrough(entry, module_cache)
+            modified_files = self.feedthrough_gen.add_feedthrough(entry, module_cache, input_dir)
 
             # Output
             if self.dry_run:
