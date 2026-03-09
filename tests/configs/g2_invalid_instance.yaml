@@ -1,0 +1,13 @@
+# Test G2: Try to extract instance that doesn't exist
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out
+  backup: true
+
+group_instances:
+  - wrapper_name: u_invalid_wrap
+    wrapper_module: invalid_wrapper
+    wrapper_file: invalid_wrapper.sv
+    parent_file: dma_engine.sv
+    instances:
+      - u_invalid_instance
