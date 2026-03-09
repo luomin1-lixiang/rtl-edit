@@ -304,6 +304,8 @@ class RTLParser:
         for match in re.finditer(port_pattern, content):
             port_name = match.group(1)
             signal_name = match.group(2).strip()
-            connections[port_name] = signal_name
+            # Skip empty connections (e.g., .ack())
+            if signal_name:
+                connections[port_name] = signal_name
 
         return connections

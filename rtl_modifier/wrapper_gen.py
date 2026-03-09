@@ -80,6 +80,9 @@ class WrapperGenerator:
             for signal in inst.port_connections.values():
                 # Strip index if present (e.g., "data[7:0]" -> "data")
                 base_signal = signal.split('[')[0].strip()
+                # Filter out non-signals (literals, etc.)
+                if not self._is_valid_signal_name(base_signal):
+                    continue
                 grouped_instance_signals.add(base_signal)
 
         # A signal is internal if:
@@ -109,6 +112,16 @@ class WrapperGenerator:
 
         return internal_signals
 
+    def _is_valid_signal_name(self, signal: str) -> bool:
+        """Check if a string is a valid signal name (identifier)."""
+        import re
+        if not signal:
+            return False
+        # Must start with letter or underscore, followed by alphanumeric or underscores
+        if not re.match(r'^[a-zA-Z_]\w*$', signal):
+            return False
+        return True
+
     def _infer_wrapper_ports(self, parent_info: ModuleInfo,
                             internal_signals: Set[str],
                             instances_to_group: List[Instance]) -> List[Port]:
@@ -123,6 +136,9 @@ class WrapperGenerator:
         for inst in instances_to_group:
             for signal in inst.port_connections.values():
                 base_signal = signal.split('[')[0].strip()
+                # Only add valid signal names (not literals)
+                if not self._is_valid_signal_name(base_signal):
+                    continue
                 if base_signal not in internal_signals:
                     external_signals.add(base_signal)
 
