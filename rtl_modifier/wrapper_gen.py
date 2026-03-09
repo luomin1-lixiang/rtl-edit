@@ -241,7 +241,11 @@ class WrapperGenerator:
         # Collect all unique signals used
         signals = set()
         for inst in instances_to_group:
-            signals.update(inst.port_connections.values())
+            for signal in inst.port_connections.values():
+                base_signal = signal.split('[')[0].strip()
+                # Only include valid signal names
+                if self._is_valid_signal_name(base_signal):
+                    signals.add(signal)
 
         # Build port connection list
         port_connections = []
