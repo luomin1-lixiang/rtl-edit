@@ -18,12 +18,27 @@ def run_test(config_file, test_name):
     print(f"Config: {config_file}")
     print('='*60)
 
+    # Check for expect-error marker in config file
+    expect_error = False
+    with open(config_file, 'r', encoding='utf-8', errors='replace') as f:
+        first_line = f.readline()
+        if '# expect-error' in first_line:
+            expect_error = True
+
     result = subprocess.run(
         [sys.executable, '-m', 'rtl_modifier', '--config', config_file, '--verbose'],
         cwd=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     )
 
-    return result.returncode == 0
+    # XOR: success if (exit_code == 0) != expect_error
+    # For normal tests: expect_code=False, success if exit_code==0
+    # For error tests: expect_code=True, success if exit_code!=0
+    success = (result.returncode == 0) != expect_error
+
+    if expect_error:
+        print(f"[Expected error] exit code: {result.returncode}")
+
+    return success
 
 
 def main():
