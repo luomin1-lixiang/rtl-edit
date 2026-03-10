@@ -1,3 +1,4 @@
+# expect-error
 # Test G2: Try to extract instance that doesn't exist
 global:
   input_dir: tests/rtl/src

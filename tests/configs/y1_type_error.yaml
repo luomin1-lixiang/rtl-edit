@@ -1,3 +1,4 @@
+# expect-error
 # Test Y1: YAML type error - stages should be int
 global:
   input_dir: tests/rtl/src

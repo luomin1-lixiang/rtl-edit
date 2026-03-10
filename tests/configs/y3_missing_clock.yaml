@@ -1,3 +1,4 @@
+# expect-error
 # Test Y3: YAML validation - stages > 0 without clock
 global:
   input_dir: tests/rtl/src

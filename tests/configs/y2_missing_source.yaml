@@ -1,3 +1,4 @@
+# expect-error
 # Test Y2: YAML validation - missing source role
 global:
   input_dir: tests/rtl/src
