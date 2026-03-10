@@ -1,0 +1,32 @@
+# expect-error
+# Test F6: Reset signal not found error
+# Tests: reset.name doesn't exist as internal signal
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out
+  backup: true
+
+add_feedthrough:
+  - port_name: bad_reset_signal
+    width: 8
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+      - instance: chip_top.u_dma
+        file: dma_engine.sv
+        stages: 1
+        clock:
+          name: clk
+          source: port
+        reset:
+          name: bad_signal
+          source: signal
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_in
+        role: destination
