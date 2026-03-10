@@ -1,0 +1,33 @@
+# 示例5: 组合逻辑分组
+# 场景：将多个DMA通道实例分组到一个wrapper中
+# 特点：简化顶层模块，重用子系统
+# 修改文件：2个（parent, new wrapper）
+
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out/example5
+  backup: true
+
+group_instances:
+  # 分组1：DMA通道
+  - wrapper_name: u_dma_channels
+    wrapper_module: dma_channel_group
+    wrapper_file: dma_channel_group.sv
+    parent_file: dma_engine.sv
+    instances:
+      - u_dma_ch0
+      - u_dma_ch1
+
+# 预期结果：
+#
+# 1. 新建 dma_channel_group.sv：
+#    - 包含u_dma_ch0和u_dma_ch1的实例
+#    - 外部接口：来自两个通道的共享信号（clk, rst_n等）
+#    - 内部连接：两通道之间的控制和数据信号
+#
+# 2. 修改 dma_engine.sv：
+#    - 移除原来的 u_dma_ch0 和 u_dma_ch1 实例
+#    - 添加新的 u_dma_channels 实例（wrapper）
+#
+# 执行：
+# python -m rtl_modifier --config examples/ex5_group_instances.yaml --verbose

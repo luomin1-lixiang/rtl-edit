@@ -1,0 +1,70 @@
+# 示例2: 单阶段流水线穿通
+# 场景：在AXI接口处添加单个寄存器级实现同步化
+# 特点：stages=1，使用时钟和复位
+# 修改文件：3个（chip_top.sv, mem_controller.sv, axi_interface.sv）
+
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out/example2
+  backup: true
+
+add_feedthrough:
+  - port_name: sync_data
+    width: 8
+    description: "8-bit synchronized data through single FF stage"
+
+    path:
+      # 源：CPU的debug输出
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+
+      # 穿过顶层（无延迟）
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+
+      # 穿过内存控制器（无延迟）
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        stages: 0
+
+      # 在AXI接口处添加1级FF（同步化）
+      - instance: chip_top.u_mem.u_axi_if
+        file: axi_interface.sv
+        stages: 1                # 1 = 单个FF
+
+        clock:
+          name: clk              # 使用axi_interface的clk端口
+          source: port           # 端口必须已存在
+
+        reset:
+          name: rst_n            # 使用axi_interface的rst_n端口
+          source: port           # 端口必须已存在
+          active_low: true       # rst_n是低有效
+
+        role: destination
+        port: sync_data_in
+
+# 预期结果（在 axi_interface.sv 中）：
+#
+# module axi_interface (
+#   input logic clk,
+#   input logic rst_n,
+#   // ... 其他端口 ...
+#   input logic [7:0] sync_data_i,
+#   output logic [7:0] sync_data_o
+# );
+#   logic sync_data_ff;
+#
+#   always_ff @(posedge clk or negedge rst_n) begin
+#     if (!rst_n) begin
+#       sync_data_ff <= 1'b0;
+#     end else begin
+#       sync_data_ff <= sync_data_i;
+#     end
+#   end
+#
+#   assign sync_data_o = sync_data_ff;
+# endmodule

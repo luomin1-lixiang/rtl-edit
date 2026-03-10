@@ -1,0 +1,82 @@
+# 示例4: 多个独立穿通信号
+# 场景：同时添加多条穿通路径
+# 特点：在一个配置文件中处理多个信号
+# 修改文件：最多 3 * N 个文件（N=信号数）
+
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out/example4
+  backup: true
+
+add_feedthrough:
+  # 信号1：指令地址（宽32位）
+  - port_name: instr_trace
+    width: 32
+    description: "Instruction address trace for debugging"
+
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out      # 假设CPU有debug_out（实际是8位）
+        role: source
+
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+
+      - instance: chip_top.u_trace_buffer
+        file: mem_controller.sv  # 复用existing module作为示例
+        role: destination
+
+  # 信号2：执行状态（仅3位）
+  - port_name: exec_status
+    width: 3
+    description: "CPU execution status for monitoring"
+
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out      # 同一个源端口
+        role: source
+
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+
+      - instance: chip_top.u_monitor
+        file: axi_interface.sv  # 复用作为示例
+        role: destination
+        port: status_monitor
+
+  # 信号3：内存访问指示（1位）
+  - port_name: mem_valid
+    width: 1
+    description: "Memory access valid indicator"
+
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 1
+        clock:
+          name: clk
+          source: port
+        reset:
+          name: rst_n
+          source: port
+
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        role: destination
+
+# 执行方式：
+# python -m rtl_modifier --config examples/ex4_multi_signals.yaml --verbose
+#
+# 结果：
+# - 同时修改所有涉及的文件
+# - 每条信号有独立的端口和逻辑
+# - 按照 add_feedthrough 列表顺序处理

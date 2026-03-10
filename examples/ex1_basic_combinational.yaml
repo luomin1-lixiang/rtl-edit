@@ -1,0 +1,44 @@
+# 示例1: 基础组合逻辑穿通
+# 场景：添加一条8位调试信号从CPU穿过顶层到内存控制器
+# 特点：无延迟（stages=0），信号直接传递
+# 修改文件：3个（chip_top.sv, mem_controller.sv 等）
+
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out/example1
+  backup: true
+
+add_feedthrough:
+  - port_name: debug_signal
+    width: 8
+    description: "Debug signal from CPU to memory controller"
+
+    path:
+      # 源：CPU的debug_out端口（必须已存在）
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out          # 源端口名
+        role: source
+        description: "Source from CPU debug output"
+
+      # 穿过顶层（无延迟，组合逻辑）
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0                # 0 = 组合逻辑穿通
+        description: "Passthrough at top level"
+
+      # 目的地：内存控制器（新增input端口）
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        role: destination
+        # port 不指定 = 默认为 {port_name}_i = debug_signal_i
+        description: "Destination at memory controller"
+
+# 预期结果：
+# 1. chip_top.sv 中添加：
+#    - input logic [7:0] debug_signal_i
+#    - output logic [7:0] debug_signal_o
+#    - assign debug_signal_o = debug_signal_i;
+#
+# 2. mem_controller.sv 中添加：
+#    - input logic [7:0] debug_signal_i

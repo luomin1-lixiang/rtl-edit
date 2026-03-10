@@ -1,0 +1,58 @@
+# 示例3: 使用内部信号作为时钟/复位
+# 场景：模块内部有已生成的时钟，不是来自端口
+# 特点：clock/reset 的 source: signal（而不是 port）
+# 修改文件：2个（chip_top.sv, dma_arbiter.sv）
+
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out/example3
+  backup: true
+
+add_feedthrough:
+  - port_name: grant_signal
+    width: 2
+    description: "DMA grant signals using internal clock"
+
+    path:
+      # 源：CPU输出
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+
+      # 穿过顶层
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 2
+
+        # 在DMA仲裁器处添加2级FF
+        # 使用内部的 clk_fast 作为时钟
+        # 使用内部的 grant_mask 作为复位参考信号
+
+        clock:
+          name: clk_fast         # DMA仲裁器内部的快速时钟信号
+          source: signal         # 这是内部wire/logic，不是端口！
+
+        reset:
+          name: grant_mask       # 使用内部逻辑作为复位指示
+          source: signal         # 内部信号
+          active_low: false      # 高有效
+
+      # 实际上这个例子会失败，因为dma_arbiter.sv没有这些内部信号
+      # 这里仅用于演示语法。在实际使用中确保信号确实存在。
+
+      - instance: chip_top
+        file: chip_top.sv
+        role: destination
+
+# 关键概念说明：
+#
+# 1. source: port
+#    - 信号必须已经是该模块的 input/output/inout 端口
+#    - 示例：clock: { name: clk, source: port }
+#
+# 2. source: signal
+#    - 信号必须已经在模块内部声明为 wire/reg/logic
+#    - 示例：reset: { name: internal_rst, source: signal }
+#
+# 工具会在运行时验证这些信号的存在性。

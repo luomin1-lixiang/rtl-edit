@@ -23,30 +23,37 @@ python -m rtl_modifier --config config.yaml [--op group_instances|add_feedthroug
 
 ## YAML Config Schema
 
-See YAML schema documentation for detailed configuration format.
+See detailed examples in:
+- **`YAML_EXAMPLES.md`** - Complete documentation with 10+ examples
+- **`examples/`** - Ready-to-run configuration files
 
-### Global Config
+### Quick Example: add_feedthrough
 
 ```yaml
 global:
-  input_dir: ./rtl/src        # Root dir for RTL files
-  output_dir: ./rtl/out       # null = in-place modification
-  backup: true                # Create .bak before in-place modification
-```
+  input_dir: ./rtl/src
+  output_dir: ./rtl/out
+  backup: true
 
-### group_instances
+add_feedthrough:
+  - port_name: debug_signal
+    width: 8
+    path:
+      # Source: existing output port
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
 
-Extract instances into a wrapper module:
+      # Passthrough: add ports to intermediate modules
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0  # Combinational logic
 
-```yaml
-group_instances:
-  - wrapper_name: u_dma_wrap
-    wrapper_module: dma_wrapper
-    wrapper_file: dma_wrapper.sv
-    parent_file: top.sv
-    instances:
-      - u_dma_ch0
-      - u_dma_ch1
+      # Destination: create new input port
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        role: destination
 ```
 
 ### add_feedthrough
