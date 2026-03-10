@@ -1,0 +1,26 @@
+# expect-error
+# Test F7: Port name conflict
+# Tests: trying to add port that already exists
+global:
+  input_dir: tests/rtl/src
+  output_dir: tests/rtl/out
+  backup: true
+
+add_feedthrough:
+  - port_name: test_signal
+    width: 32
+    path:
+      - instance: chip_top.u_cpu
+        file: cpu_core.sv
+        port: debug_out
+        role: source
+      - instance: chip_top
+        file: chip_top.sv
+        stages: 0
+      - instance: chip_top.u_mem
+        file: mem_controller.sv
+        stages: 0
+      - instance: chip_top.u_mem.u_axi_if
+        file: axi_interface.sv
+        role: destination
+        port: axi_awaddr
